@@ -36,3 +36,23 @@ if ai_response.tool_calls:
 
 end = time.time()
 print(f"\nTime taken: {end - start:.2f} seconds")
+
+gpt_oss_model = ChatGroq(model="openai/gpt-oss-20b", api_key=os.environ["GROQ_API_KEY"])
+gpt_oss_with_tools = gpt_oss_model.bind_tools([get_alarm_history])
+
+start = time.time()
+messages = [HumanMessage("Why is AHU-01 showing an alarm?")]
+ai_response = gpt_oss_with_tools.invoke(messages)
+messages.append(ai_response)
+
+print("GPT-OSS-20B Tool calls:", ai_response.tool_calls)
+
+if ai_response.tool_calls:
+    tool_call = ai_response.tool_calls[0]
+    result = get_alarm_history(tool_call["args"]["asset_id"])
+    messages.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
+    final_response = gpt_oss_with_tools.invoke(messages)
+    print(final_response.content)
+
+end = time.time()
+print(f"\nGPT-OSS-20B time taken: {end - start:.2f} seconds")

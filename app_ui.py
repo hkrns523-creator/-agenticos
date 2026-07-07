@@ -15,28 +15,65 @@ with st.sidebar:
     )
     submit = st.button("🚀 Run Investigation", use_container_width=True)
 
+AGENT_DISPLAY_NAMES = {
+    "planner": "Planner",
+    "alarm_agent": "Alarm Agent",
+    "asset_agent": "Asset Agent",
+    "documentation_agent": "Documentation Agent",
+    "energy_agent": "Energy Agent",
+    "supervisor": "Supervisor",
+}
+
 if submit:
     initial_state = {
         "request": user_request,
         "chosen_agents": [],
         "agent_results": {},
         "final_answer": "",
-        "logs": []
+        "logs": [],
+        "timings": {},
+        "token_usage": {}
     }
 
     with st.spinner("Planner is deciding which agents to involve..."):
         result = app.invoke(initial_state)
+
+    lifecycle_steps = ["planner"] + result["chosen_agents"] + ["supervisor"]
+
+    st.subheader("🔄 Agent Execution Flow")
+    cols = st.columns(len(lifecycle_steps))
+    for i, step in enumerate(lifecycle_steps):
+        with cols[i]:
+            elapsed = result["timings"].get(step)
+            label = AGENT_DISPLAY_NAMES.get(step, step)
+            if elapsed is not None:
+                st.success(f"✅ {label}\n\n{elapsed}s")
+            else:
+                st.info(f"⏳ {label}")
 
     col1, col2 = st.columns([1, 2])
 
     with col1:
         st.subheader("🧠 Agents Involved")
         for agent_name in result["chosen_agents"]:
-            st.success(f"✅ {agent_name.replace('_', ' ').title()}")
+            st.success(f"✅ {AGENT_DISPLAY_NAMES.get(agent_name, agent_name)}")
 
         st.subheader("📜 Reasoning Log")
         for entry in result["logs"]:
             st.text(entry)
+
+        st.subheader("📊 Token & Time Monitor")
+        usage = result["token_usage"]
+        total_time = sum(result["timings"].values())
+        t1, t2 = st.columns(2)
+        with t1:
+            st.metric("Total Tokens", usage.get("total_tokens", 0))
+            st.metric("Prompt Tokens", usage.get("input_tokens", 0))
+        with t2:
+            st.metric("Total Time", f"{total_time:.2f}s")
+            st.metric("Completion Tokens", usage.get("output_tokens", 0))
+        if usage.get("total_tokens", 0) == 0:
+            st.caption("Note: the local Ollama model used here doesn't report token counts in this setup — 0 reflects missing data, not zero usage.")
 
     with col2:
         st.subheader("📋 Final Answer")

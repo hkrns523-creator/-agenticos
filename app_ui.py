@@ -22,6 +22,7 @@ AGENT_DISPLAY_NAMES = {
     "documentation_agent": "Documentation Agent",
     "energy_agent": "Energy Agent",
     "supervisor": "Supervisor",
+    "no_agents": "No Agents Selected",
 }
 
 if submit:
@@ -38,7 +39,12 @@ if submit:
     with st.spinner("Planner is deciding which agents to involve..."):
         result = app.invoke(initial_state)
 
-    lifecycle_steps = ["planner"] + result["chosen_agents"] + ["supervisor"]
+    # If the planner couldn't pick any agents, the graph takes the "no_agents"
+    # fallback path instead of running specialists + the supervisor.
+    if result["chosen_agents"]:
+        lifecycle_steps = ["planner"] + result["chosen_agents"] + ["supervisor"]
+    else:
+        lifecycle_steps = ["planner", "no_agents"]
 
     st.subheader("🔄 Agent Execution Flow")
     cols = st.columns(len(lifecycle_steps))

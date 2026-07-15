@@ -1,0 +1,12 @@
+# Versions pinned with `~=` (compatible release): patch/minor updates are
+# allowed, but a breaking major-version bump (e.g. langgraph 1.x -> 2.x)
+# will NOT be silently installed. Verified working together as of 2026-07-09.
+
+langchain-core~=1.4
+langchain-ollama~=1.1
+langgraph~=1.2
+streamlit~=1.59
+python-dotenv~=1.2
+
+# Only needed for experiments/test_groq.py
+langchain-groq~=1.1

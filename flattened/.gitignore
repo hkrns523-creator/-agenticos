@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+.DS_Store
+data/agenticos.db

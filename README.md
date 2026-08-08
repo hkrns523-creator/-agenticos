@@ -11,6 +11,35 @@ This is a refactor of an earlier prototype. The behavior is the same from
 the user's point of view; the internals were rebuilt around one goal:
 **cut every LLM call that wasn't doing planning or summarization.**
 
+## Demo
+
+**Submitting a request:**
+
+![AgenticOS submit request screen](demo_1_submit_request.png)
+
+**Full pipeline output — Planner's reasoning, specialist agents, and the synthesized answer:**
+
+![AgenticOS reasoning log and final answer](demo_2_reasoning_log.png)
+
+**A follow-up question reusing the same conversation's memory:**
+
+![Conversation history showing a follow-up question resolved via memory](demo_6_conversation_history.png)
+
+**Live token/time tracking — confirming exactly 2 LLM calls per request:**
+
+![AgenticOS token and time monitor](demo_3_token_monitor.png)
+
+**Calling the live API directly, via the interactive `/docs`:**
+
+![curl command and request URL for the /investigate endpoint](demo_7_curl_response.png)
+
+**Full raw JSON response — assignments, timings, token usage, and reasoning logs:**
+
+![Live /investigate API response showing assignments, timings, token usage, and reasoning logs](demo_5_live_api_response.png)
+
+Demo data is seeded via `scripts/seed_db.py` — synthetic building assets,
+alarms, and energy readings, not connected to any real facility.
+
 ## What changed, and why
 
 The original prototype made **up to 10 LLM calls per request**: one for the
@@ -268,4 +297,6 @@ the FastAPI service (health/readiness probes, `/investigate`, history).
   small local model occasionally forgetting to extract a parameter it
   already selected an agent for — it's not a substitute for the planner
   extracting it correctly in the first place, and won't catch every asset
+  ID format.
+
   ID format.

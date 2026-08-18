@@ -44,7 +44,7 @@ class FakeChatModel:
         self._structured_responses = list(structured_responses or [])
         self._text_responses = list(text_responses or [])
 
-    def with_structured_output(self, schema, include_raw=False):
+    def with_structured_output(self, schema, include_raw=False,**kwargs):
         return _FakeStructuredRunnable(self._structured_responses)
 
     def invoke(self, messages):

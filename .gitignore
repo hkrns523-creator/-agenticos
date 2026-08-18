@@ -10,3 +10,6 @@ dist/
 vector_db/
 .venv/
 venv/
+
+.venv/
+agenticos/
